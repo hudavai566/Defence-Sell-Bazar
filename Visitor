@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ভিজিটর কাউন্টার</title>
+<style>
+    body {
+        background: #000;
+        font-family: 'Poppins', sans-serif;
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .counter-box {
+        position: relative;
+        padding: 40px;
+        border-radius: 20px;
+        text-align: center;
+        background: #000;
+        font-weight: bold;
+        z-index: 1;
+        overflow: hidden;
+    }
+
+    /* 🔥 ঘূর্ণায়মান + পালসিং লাইট */
+    .counter-box::before {
+        content: "";
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: conic-gradient(#00eaff, #00ffae, #FFD700, #f472b6, #00eaff);
+        border-radius: 22px;
+        z-index: -1;
+        animation: spin 5s linear infinite, pulse 2.5s ease-in-out infinite;
+        background-size: 400%;
+        filter: blur(2px);
+    }
+
+    .counter-box::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        right: 2px;
+        bottom: 2px;
+        background: #000;
+        border-radius: 18px;
+        z-index: -1;
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 0.9; filter: blur(2px); }
+        50% { opacity: 1; filter: blur(4px); }
+    }
+
+    h1 {
+        font-size: 2rem;
+        color: #00eaff;
+        margin-bottom: 15px;
+        text-shadow: 0 0 10px #00eaff;
+    }
+
+    .count {
+        font-size: 2.2rem;
+        margin: 10px 0;
+    }
+
+    .today {
+        color: #00ffae;
+        text-shadow: 0 0 10px #00ffae;
+    }
+
+    .total {
+        color: #FFD700;
+        text-shadow: 0 0 10px #FFD700;
+    }
+
+    p {
+        font-size: 1rem;
+        margin-top: 15px;
+        opacity: 0.8;
+    }
+</style>
+</head>
+<body>
+
+<div class="counter-box">
+    <h1>🌐 ওয়েবসাইট ভিজিটর কাউন্টার</h1>
+    <div class="count today" id="todayCount">আজকের ভিজিটর: 0</div>
+    <div class="count total" id="totalCount">সর্বমোট ভিজিটর: 0</div>
+    <p>ধন্যবাদ আমাদের ওয়েবসাইট ভিজিট করার জন্য 💖</p>
+</div>
+
+<script>
+    // আজকের তারিখ যাচাই
+    const today = new Date().toLocaleDateString();
+    const lastVisitDate = localStorage.getItem('lastVisitDate');
+    let todayCount = parseInt(localStorage.getItem('todayCount')) || 0;
+    let totalCount = parseInt(localStorage.getItem('totalCount')) || 0;
+    let originalCount = parseInt(localStorage.getItem('originalCount')) || 0; // 🔒 গোপন আসল কাউন্টার
+
+    // নতুন দিনে রিসেট
+    if (lastVisitDate !== today) {
+        todayCount = 0;
+        localStorage.setItem('lastVisitDate', today);
+    }
+
+    // ✅ পেজে একবার ভিজিট হলে আসল ভিজিটর বাড়ানো
+    if (!sessionStorage.getItem('visitedToday')) {
+        todayCount++;
+        totalCount++;
+        originalCount++; // 🔒 আসল ভিজিট যোগ
+        sessionStorage.setItem('visitedToday', 'true');
+    }
+
+    // সেভ
+    localStorage.setItem('todayCount', todayCount);
+    localStorage.setItem('totalCount', totalCount);
+    localStorage.setItem('originalCount', originalCount);
+
+    // দেখানো
+    function updateDisplay() {
+        document.getElementById('todayCount').textContent = "আজকের ভিজিটর: " + todayCount;
+        document.getElementById('totalCount').textContent = "সর্বমোট ভিজিটর: " + totalCount;
+    }
+
+    updateDisplay();
+
+    // প্রতি ২ মিনিটে ১ জন অটো ভিজিট যোগ (দৃশ্যমান কিন্তু নকল)
+    setInterval(() => {
+        todayCount++;
+        totalCount++;
+        localStorage.setItem('todayCount', todayCount);
+        localStorage.setItem('totalCount', totalCount);
+        updateDisplay();
+    }, 120000); // ২ মিনিট = 120000ms
+
+    // 🔒 গোপনে আসল ভিজিট সংখ্যা কনসোলে দেখাও (শুধু তুমি জানবে)
+    console.log("%c🔒 আসল ভিজিটর সংখ্যা: " + originalCount, "color: #ff66cc; font-weight: bold; font-size:16px;");
+</script>
+
+</body>
+</html>
